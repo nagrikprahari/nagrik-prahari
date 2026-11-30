@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
@@ -25,11 +25,104 @@ small,.muted{color:#64748b}.article{border:1px solid #e1e6ed;border-radius:9px;p
 .emblem-title{font-size:13px;font-weight:700;color:#263d59}
 .emblem-subtitle{font-size:11px;letter-spacing:1.5px;color:#9a762d;margin-top:4px}
 @media(max-width:480px){.leadership-emblem{gap:12px;padding:12px}.emblem-mark{width:72px;min-width:72px}.emblem-name{font-size:17px}.emblem-title{font-size:11px}}
+.reporting-panel {
+  margin-top: 22px;
+  padding: 18px;
+  border: 1px solid #d8e2ee;
+  border-radius: 14px;
+  background: #f8fafc;
+}
+.reporting-panel h3 {
+  margin: 0 0 16px;
+  color: #17365d;
+  font-size: 18px;
+}
+.reporting-flow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.reporting-card {
+  width: min(100%, 480px);
+  box-sizing: border-box;
+  padding: 13px 16px;
+  border: 1px solid #cbd8e8;
+  border-left: 4px solid #245b91;
+  border-radius: 10px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 2px 7px rgba(20, 45, 75, 0.06);
+}
+.reporting-card strong,
+.reporting-card span {
+  display: block;
+}
+.reporting-card strong {
+  color: #183653;
+  font-size: 14px;
+}
+.reporting-card span {
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 12px;
+}
+.reporting-arrow {
+  color: #3975ad;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+.np-brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.np-header-logo {
+  width: 54px;
+  height: 60px;
+  flex-shrink: 0;
+}
+.np-brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.np-brand-copy strong {
+  color: #fff;
+  font-size: 17px;
+  letter-spacing: 1.5px;
+}
+.np-brand-copy span {
+  color: #f0d797;
+  font-size: 16px;
+  font-weight: 700;
+}
+.np-brand-copy small {
+  color: #d5e4f5;
+  font-size: 11px;
+}
 </style>
 </head>
 <body>
 <header>
-  <div><strong>नागरिक प्रहरी</strong><br><small style="color:#d5e4f5">सुरक्षित Admin Portal</small></div>
+  <div class="np-brand-lockup">
+  <svg class="np-header-logo" viewBox="0 0 100 110" role="img" aria-label="Nagrik Prahari shield logo">
+    <path d="M50 4 L91 19 V49 C91 76 73 96 50 106 C27 96 9 76 9 49 V19 Z" fill="#f8fafc" stroke="#d6b66c" stroke-width="4"/>
+    <path d="M50 13 L82 25 V49 C82 70 68 87 50 97 C32 87 18 70 18 49 V25 Z" fill="#173d65" stroke="#173d65" stroke-width="2"/>
+    <circle cx="50" cy="51" r="22" fill="none" stroke="#e8c978" stroke-width="2.5"/>
+    <circle cx="50" cy="51" r="5" fill="#e8c978"/>
+    <g stroke="#e8c978" stroke-width="2.5" stroke-linecap="round">
+      <path d="M50 29 V73 M28 51 H72 M34.5 35.5 L65.5 66.5 M65.5 35.5 L34.5 66.5"/>
+    </g>
+    <path d="M37 78 L47 86 L65 69" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div class="np-brand-copy">
+    <strong>NAGRIK PRAHARI</strong>
+    <span>नागरिक प्रहरी</span>
+    <small>सुरक्षित Admin Portal</small>
+  </div>
+</div>
   <button id="logout" class="grey" style="display:none">Logout</button>
 </header>
 <main>
@@ -54,6 +147,7 @@ small,.muted{color:#64748b}.article{border:1px solid #e1e6ed;border-radius:9px;p
       <h2 id="welcome">Admin Dashboard</h2>
       <p id="role"></p>
 <div id="leadershipEmblem" class="leadership-emblem" style="display:none"></div>
+      <div id="reportingStructure"></div>
       <button id="importBtn">Pending JSON से खबरें Import करें</button>
       <button id="refreshBtn" class="grey">Refresh</button>
       <p id="notice" class="muted"></p>
@@ -186,8 +280,37 @@ if (currentRole === "super_admin" || currentRole === "chief_news_admin") {
   emblem.style.display = "none";
   emblem.innerHTML = "";
 }
+  const reportingBox = $("reportingStructure");
+  if (reportingBox) {
+    const isSanjeev = currentRole === "chief_news_admin";
+    reportingBox.innerHTML = isSanjeev
+      ? `<div class="reporting-panel">
+           <h3>रिपोर्टिंग व्यवस्था (Reporting Structure)</h3>
+           <div class="reporting-flow">
+             <div class="reporting-card"><strong>Chairman · Managing Director · CEO</strong><span>सर्वोच्च प्रशासनिक नेतृत्व</span></div>
+             <div class="reporting-arrow">↓</div>
+             <div class="reporting-card"><strong>Sanjeev · President – Editorial & Operations</strong><span>Chairman को रिपोर्ट करेंगे</span></div>
+             <div class="reporting-arrow">↓</div>
+             <div class="reporting-card"><strong>News Admin</strong><span>President – Editorial & Operations को रिपोर्ट करेंगे</span></div>
+             <div class="reporting-arrow">↓</div>
+             <div class="reporting-card"><strong>News Author</strong><span>News Admin को रिपोर्ट करेंगे</span></div>
+           </div>
+         </div>`
+      : `<div class="reporting-panel">
+           <h3>Reporting Structure</h3>
+           <div class="reporting-flow">
+             <div class="reporting-card"><strong>Chairman · Managing Director · CEO</strong><span>Supreme Administrative Authority</span></div>
+             <div class="reporting-arrow">↓</div>
+             <div class="reporting-card"><strong>Sanjeev · President – Editorial & Operations</strong><span>Reports to Chairman</span></div>
+             <div class="reporting-arrow">↓</div>
+             <div class="reporting-card"><strong>News Admin</strong><span>Reports to President – Editorial & Operations</span></div>
+             <div class="reporting-arrow">↓</div>
+             <div class="reporting-card"><strong>News Author</strong><span>Reports to News Admin</span></div>
+           </div>
+         </div>`;
+  }
   $("importBtn").style.display = currentRole === "super_admin" ? "inline-block" : "none";
-  $("authorEditor").style.display = currentRole === "news_author" ? "block" : "none";
+  $("authorEditor").style.display = ["news_author","super_admin","chief_news_admin"].includes(currentRole) ? "block" : "none";
 
   const canUseManagement = ["super_admin","chief_news_admin"].includes(currentRole);
   $("managementPanel").style.display = canUseManagement ? "block" : "none";
@@ -203,7 +326,7 @@ if (currentRole === "super_admin" || currentRole === "chief_news_admin") {
 let editingAuthorArticleId = null;
 
 function showAuthorEditor(article = null) {
-  if (currentRole !== "news_author") return;
+  if (!["news_author","super_admin","chief_news_admin"].includes(currentRole)) return;
   if (article && (article.created_by !== currentUser.id || article.status === "published")) {
     alert("आप केवल अपनी अप्रकाशित खबर edit कर सकते हैं।");
     return;
@@ -276,7 +399,7 @@ $("authorEditorForm").addEventListener("submit", async event => {
   if (!form) return;
   event.preventDefault();
 
-  if (currentRole !== "news_author") return;
+  if (!["news_author","super_admin","chief_news_admin"].includes(currentRole)) return;
 
   const intent = event.submitter?.value;
   if (!["draft","pending"].includes(intent)) return;
@@ -330,7 +453,7 @@ let activeArticleTab = "pending";
 async function loadArticles() {
   $("articles").textContent = "खबरें लोड हो रही हैं...";
   const {data,error} = await db.from("articles")
-    .select("id,title,description,content,source,source_url,image_url,category,status,published_at,created_at,created_by,content_type,content_origin,video_url,media_urls,flash_until")
+    .select("id,title,description,content,source,source_url,image_url,category,status,published_at,source_published_at,created_at,created_by,content_type,content_origin,video_url,media_urls,flash_until")
     .order("created_at",{ascending:false}).limit(500);
 
   if (error) {
@@ -366,11 +489,11 @@ async function loadArticles() {
       <h3>${esc(a.title)}</h3>
       <div class="meta">${esc(a.category || "सामान्य")} · ${esc(a.source || "अज्ञात स्रोत")} · स्थिति: <b>${esc(a.status)}</b></div>
       <p>${esc(a.description || "")}</p>
-      ${currentRole === "news_author" && a.created_by === currentUser.id && a.status !== "published" ? `
+      ${["news_author","super_admin","chief_news_admin"].includes(currentRole) && a.created_by === currentUser.id && a.status !== "published" ? `
         <button data-author-edit="${esc(a.id)}">अपनी खबर Edit करें</button>` : ""}
       ${a.source_url ? `<a href="${esc(a.source_url)}" target="_blank" rel="noopener">मूल खबर पढ़ें</a>` : ""}
       <div>
-        ${["news_admin","chief_news_admin"].includes(currentRole) && ["pending","draft"].includes(a.status) ? `
+        ${(currentRole === "news_admin" || currentRole === "chief_news_admin") && ["pending","draft"].includes(a.status) ? `
           <button class="green" data-action="approve" data-id="${esc(a.id)}">Approve</button>
           <button class="red" data-action="reject" data-id="${esc(a.id)}">Reject</button>` : ""}
         ${["super_admin","chief_news_admin"].includes(currentRole) && a.status === "approved" ? `
@@ -445,10 +568,12 @@ async function importPending() {
         content:null,
         source:n.source || null,
         source_url:n.link,
+        content_origin:"external",
         image_url:n.imageUrl || null,
         category:n.category || "सामान्य",
         status:"pending",
-        published_at:n.publishedAt || null,
+        published_at:null,
+        source_published_at:n.publishedAt || null,
         created_by:currentUser.id
       });
     }
@@ -915,6 +1040,10 @@ db.auth.onAuthStateChange((event, session) => {
 </script>
 </body>
 </html>
+
+
+
+
 
 
 
