@@ -129,7 +129,7 @@ small,.muted{color:#64748b}.article{border:1px solid #e1e6ed;border-radius:9px;p
   <section id="login" class="panel">
     <h2>Admin Login</h2>
     <p class="muted">अपने अधिकृत ईमेल और पासवर्ड से लॉगिन करें।</p>
-    <input id="email" type="email" placeholder="ईमेल" autocomplete="username">
+    <input id="email" type="text" placeholder="Login ID या Email" autocomplete="username">
     <input id="password" type="password" placeholder="पासवर्ड" autocomplete="current-password">
     <button id="loginBtn">Login करें</button>
     <button id="forgotBtn" class="grey" type="button">पासवर्ड भूल गए?</button>
@@ -138,7 +138,13 @@ small,.muted{color:#64748b}.article{border:1px solid #e1e6ed;border-radius:9px;p
       <input id="newPassword" type="password" placeholder="नया पासवर्ड (कम से कम 8 अक्षर)" autocomplete="new-password">
       <button id="savePasswordBtn" type="button">नया पासवर्ड सुरक्षित करें</button>
       <button id="cancelResetBtn" class="grey" type="button">वापस Login पर जाएँ</button>
-    </div>
+    </div>    <div id="emailUpdatePanel" style="display:none">
+      <h3>पहली बार Email Update आवश्यक है</h3>
+      <p class="muted">अपना व्यक्तिगत और सक्रिय Email दर्ज करें। उस पर confirmation लिंक भेजा जाएगा।</p>
+      <input id="newEmail" type="email" placeholder="आपका व्यक्तिगत Email" autocomplete="email">
+      <button id="sendEmailUpdateBtn" type="button">Email Confirmation भेजें</button>
+    <button id="verifyEmailUpdateBtn" type="button">Email Confirmation जाँचें</button>
+  </div>
     <div id="message"></div>
   </section>
 
@@ -219,7 +225,7 @@ async function openDashboard(user) {
   if (recoveryMode || window.location.hash.includes("type=recovery")) return;
   currentUser = user;
   const {data:profile,error} = await db.from("profiles")
-    .select("email,full_name,role").eq("id",user.id).single();
+    .select("email,full_name,role,login_id,must_update_email").eq("id",user.id).single();
   if (recoveryMode) return;
   if (error || !profile) {
     msg("Profile नहीं मिला: " + (error?.message || "अनधिकृत अकाउंट"), true);
@@ -231,7 +237,18 @@ async function openDashboard(user) {
     msg("इस अकाउंट को Admin Portal की अनुमति नहीं है।",true);
     await db.auth.signOut();
     return;
-  }
+   }
+
+  if (profile.must_update_email) {
+  $("login").style.display = "block";
+  $("app").style.display = "none";
+  $("emailUpdatePanel").style.display = "block";
+  $("resetPanel").style.display = "none";
+  $("loginBtn").style.display = "none";
+  $("forgotBtn").style.display = "none";
+  msg("पहली बार Login: Dashboard खोलने से पहले अपना व्यक्तिगत Email अपडेट और Confirm करें।");
+  return;
+}
   $("login").style.display = "none";
   $("app").style.display = "block";
   $("logout").style.display = "inline-block";
@@ -980,16 +997,67 @@ $("cancelResetBtn").addEventListener("click", async () => {
   $("forgotBtn").style.display = "inline-block";
   msg("अब आप Login कर सकते हैं।");
 });
+$("sendEmailUpdateBtn").addEventListener("click", async () => {
+  const newEmail = $("newEmail").value.trim();
 
-$("loginBtn").addEventListener("click", async () => {
-  msg("लॉगिन हो रहा है...");
-  const email = $("email").value.trim();
-  const password = $("password").value;
-  if (!email || !password) return msg("ईमेल और पासवर्ड भरें।",true);
-  const {data,error} = await db.auth.signInWithPassword({email,password});
-  if (error) return msg("Login असफल: " + error.message,true);
-  // Dashboard Auth Event से खुलेगा।
+  if (!newEmail || !newEmail.includes("@")) {
+    return msg("कृपया सही व्यक्तिगत Email दर्ज करें।", true);
+  }
+
+  msg("Email Confirmation भेजा जा रहा है...");
+
+  const { error } = await db.auth.updateUser(
+  {
+    email: newEmail
+  },
+  {
+    emailRedirectTo: "https://nagrikprahari.github.io/nagrik-prahari/admin-portal.html"
+  }
+);
+
+  if (error) {
+    return msg("Email अपडेट नहीं हुआ: " + error.message, true);
+  }
+
+  msg("Confirmation लिंक भेज दिया गया है। Inbox में जाकर नए Email को Confirm करें। इसके बाद यहाँ वापस आकर इसी बटन को दोबारा दबाएँ।");
 });
+
+$("verifyEmailUpdateBtn").addEventListener("click", async () => {
+  msg("Email Confirmation जाँचा जा रहा है...");
+
+  const { data: { user }, error: userError } = await db.auth.getUser();
+
+  if (userError || !user) {
+    return msg("Login Session नहीं मिली। कृपया दोबारा Login करें।", true);
+  }
+
+  if (!user.email || !user.email_confirmed_at) {
+    return msg("अभी Email Confirm नहीं हुआ है। Inbox में Confirmation लिंक खोलें।", true);
+  }
+
+  const { data, error } = await db.functions.invoke("admin-create-user", {
+    body: {
+      action: "finalize_email_update"
+    }
+  });
+
+  if (error) {
+    return msg("Email Verification असफल: " + error.message, true);
+  }
+
+  if (!data || !data.success) {
+    return msg(data?.error || "Email Verification पूरी नहीं हुई।", true);
+  }
+
+  msg("Email Confirm हो गया। Dashboard खोला जा रहा है।");
+
+  const { data: sessionData } = await db.auth.getSession();
+
+  if (sessionData?.session?.user) {
+    await openDashboard(sessionData.session.user);
+  }
+});
+
 $("logout").addEventListener("click", async () => {
   await db.auth.signOut();
   location.reload();
