@@ -965,6 +965,74 @@ $("managementContent").addEventListener("click", async event => {
   }
 });
 
+$("loginBtn").addEventListener("click", async () => {
+  const loginId = $("email").value.trim().toUpperCase();
+  const password = $("password").value;
+
+  if (!loginId || !password) {
+    return msg("Login ID और Password दोनों भरें।", true);
+  }
+
+  $("loginBtn").disabled = true;
+  msg("Login हो रहा है...");
+
+  try {
+    const { data, error } = await db.functions.invoke(
+      "admin-create-user",
+      {
+        body: {
+          action: "login",
+          login_id: loginId,
+          password: password
+        }
+      }
+    );
+
+    if (error) {
+  let detail = error.message;
+
+  try {
+    if (error.context) {
+      const body = await error.context.clone().json();
+      detail = body.error || JSON.stringify(body);
+    }
+  } catch (e) {
+    // Original error message रहेगा
+  }
+
+  return msg("Login असफल: " + detail, true);
+}
+
+    if (
+      !data ||
+      !data.success ||
+      !data.session ||
+      !data.session.access_token ||
+      !data.session.refresh_token
+    ) {
+      return msg(
+        data?.error || "Login असफल। Login ID और Password जाँचें।",
+        true
+      );
+    }
+
+    const { error: sessionError } = await db.auth.setSession({
+      access_token: data.session.access_token,
+      refresh_token: data.session.refresh_token
+    });
+
+    if (sessionError) {
+      return msg("Session शुरू नहीं हुआ: " + sessionError.message, true);
+    }
+
+    $("password").value = "";
+
+  } catch (error) {
+    msg("Login में तकनीकी समस्या: " + error.message, true);
+  } finally {
+    $("loginBtn").disabled = false;
+  }
+});
 $("forgotBtn").addEventListener("click", async () => {
   const email = $("email").value.trim();
   if (!email) return msg("पहले अपना ईमेल भरें।",true);
