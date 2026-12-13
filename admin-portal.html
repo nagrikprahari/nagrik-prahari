@@ -185,6 +185,7 @@ small,.muted{color:#64748b}.article{border:1px solid #e1e6ed;border-radius:9px;p
   }
 }
 </style>
+  <link rel="manifest" href="./manifest.webmanifest">
 </head>
 <body>
 <header>
@@ -205,6 +206,7 @@ small,.muted{color:#64748b}.article{border:1px solid #e1e6ed;border-radius:9px;p
     <small>सुरक्षित Admin Portal</small>
   </div>
 </div>
+  <a href="./index.html" class="grey" style="display:inline-block;padding:8px 12px;margin-right:8px;text-decoration:none">Public Website</a>
   <button id="logout" class="grey" style="display:none">Logout</button>
 </header>
 <main>
@@ -1556,6 +1558,7 @@ db.auth.onAuthStateChange((event, session) => {
 });
 })();
 </script>
+<script src="./pwa-register.js"></script>
 </body>
 </html>
 

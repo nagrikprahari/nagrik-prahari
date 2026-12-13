@@ -1,0 +1,32 @@
+{
+    "id":  "./",
+    "name":  "नागरिक प्रहरी",
+    "short_name":  "नागरिक प्रहरी",
+    "description":  "नागरिकों की आवाज़, अधिकारों का प्रहरी",
+    "lang":  "hi",
+    "start_url":  "./index.html",
+    "scope":  "./",
+    "display":  "standalone",
+    "background_color":  "#f7f8fb",
+    "theme_color":  "#101d35",
+    "icons":  [
+                  {
+                      "src":  "./assets/nagrik-prahari-app-icon.svg",
+                      "sizes":  "any",
+                      "type":  "image/svg+xml",
+                      "purpose":  "any"
+                  },
+                  {
+                      "src":  "./assets/nagrik-prahari-192.png",
+                      "sizes":  "192x192",
+                      "type":  "image/png",
+                      "purpose":  "any"
+                  },
+                  {
+                      "src":  "./assets/nagrik-prahari-512.png",
+                      "sizes":  "512x512",
+                      "type":  "image/png",
+                      "purpose":  "any"
+                  }
+              ]
+}
